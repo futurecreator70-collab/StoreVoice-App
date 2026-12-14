@@ -27,7 +27,7 @@ jobs:
           java-version: 17
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
 
       - name: Install dependencies
         run: npm install
@@ -35,17 +35,20 @@ jobs:
       - name: Prepare web files
         run: |
           mkdir -p www
-          rsync -a --exclude='.git' --exclude='node_modules' --exclude='android' --exclude='www' --exclude='.github' ./ www/
+          rsync -a \
+            --exclude='.git' \
+            --exclude='node_modules' \
+            --exclude='android' \
+            --exclude='www' \
+            --exclude='.github' \
+            ./ www/
 
       - name: Configure Capacitor
         run: |
           node -e "const fs=require('fs'); const p=JSON.parse(fs.readFileSync('capacitor.config.json','utf8')); p.webDir='www'; fs.writeFileSync('capacitor.config.json',JSON.stringify(p,null,2));"
 
       - name: Add Android platform
-        run: |
-          if [ ! -d android ]; then
-            npx cap add android
-          fi
+        run: npx cap add android
 
       - name: Sync Android
         run: npx cap sync android
